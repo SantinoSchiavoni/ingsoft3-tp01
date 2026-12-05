@@ -20,6 +20,8 @@ jobs:
 
       - name: Bajar el código al runner
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # trae los tags para calcular la versión con git describe
 
       - name: Preparar el constructor que sabe cachear
         uses: docker/setup-buildx-action@v4
@@ -69,9 +71,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Leer la versión del backend
+      - name: Calcular la versión desde el último tag
         id: version
-        run: echo "value=$(jq -r .version backend/package.json)" >> "$GITHUB_OUTPUT"
+        run: echo "value=$(git describe --tags --always)" >> "$GITHUB_OUTPUT"
 
       - name: Construir y publicar la imagen del backend
         uses: docker/build-push-action@v7
