@@ -5,6 +5,7 @@ import { PrismaService } from "../prisma/prisma.service";
 export interface HealthResponse {
   status: string;
   version: string;
+  commit: string;
   timestamp: string;
   database: string;
 }
@@ -24,7 +25,8 @@ export class HealthController {
 
     return {
       status: dbStatus === "ok" ? "ok" : "degraded",
-      version: "6.1",
+      version: process.env.APP_VERSION ?? "dev",
+      commit: process.env.GIT_COMMIT ?? "unknown",
       timestamp: new Date().toISOString(),
       database: dbStatus,
     };
